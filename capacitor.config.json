@@ -1,0 +1,8 @@
+{
+  "appId": "com.rast.game",
+  "appName": "Rast",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
