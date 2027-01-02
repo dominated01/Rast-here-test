@@ -9,13 +9,16 @@ workflows:
     scripts:
       - name: Install JavaScript dependencies
         script: npm install
+
       - name: Create iOS project if needed
         script: |
           if [ ! -d ios/App ]; then
             npx cap add ios
           fi
+
       - name: Sync offline game files
         script: npx cap sync ios
+
       - name: Build unsigned iOS app
         script: |
           xcodebuild \
@@ -28,19 +31,24 @@ workflows:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             build
+
       - name: Package unsigned IPA
         script: |
           APP_DIR="$CM_BUILD_DIR/build/DerivedData/Build/Products/Release-iphoneos"
           APP_PATH=$(find "$APP_DIR" -maxdepth 1 -type d -name '*.app' -print -quit)
+
           if [ -z "$APP_PATH" ]; then
             echo "No iOS .app was produced. Check the Xcode build log."
             exit 1
           fi
+
           mkdir -p "$CM_BUILD_DIR/build/unsigned-ipa/Payload"
           cp -R "$APP_PATH" "$CM_BUILD_DIR/build/unsigned-ipa/Payload/"
           cd "$CM_BUILD_DIR/build/unsigned-ipa"
           /usr/bin/zip -qry "$CM_BUILD_DIR/build/Rast-unsigned.ipa" Payload
+
     artifacts:
       - build/Rast-unsigned.ipa
       - build/DerivedData/Build/Products/Release-iphoneos/*.app
