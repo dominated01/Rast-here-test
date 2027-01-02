@@ -1,25 +1,90 @@
 workflows:
-  rast-ios:
-    name: Rast iOS IPA
-    max_build_duration: 60
-    instance_type: mac_mini_m2
-    environment:
-      node: 20
-      xcode: latest
-      ios_signing:
-        distribution_type: development
-        bundle_identifier: com.rast.game
-    scripts:
-      - name: Install JavaScript dependencies
-        script: npm install
-      - name: Add and sync Capacitor iOS project
-        script: |
-          npx cap add ios || true
-          npx cap sync ios
-      - name: Apply iOS signing profiles
-        script: xcode-project use-profiles
-      - name: Build signed IPA
-        script: xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
-    artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
+rast-ios-unsigned:
+name: Rast iOS unsigned IPA
+max
+build
+duration: 120
+_
+_
+instance
+_type: mac_
+mini
+m2
+_
+environment:
+node: 22
+xcode: latest
+scripts:
+- name: Install JavaScript dependencies
+script: npm install
+- name: Create iOS project if needed
+script: |
+if [ ! -d ios/App ]; then
+npx cap add ios
+fi
+- name: Sync offline game files
+script: npx cap sync ios
+- name: Build unsigned iOS app
+script: |
+xcodebuild \
+-project ios/App/App.xcodeproj \
+-scheme App \
+-configuration Release \
+-sdk iphoneos \
+-destination 'generic/platform=iOS' \
+-derivedDataPath "$CM
+BUILD
+_
+_DIR/build/DerivedData" \
+CODE
+SIGN
+_
+_IDENTITY="" \
+CODE
+SIGNING
+_
+_REQUIRED=NO \
+CODE
+SIGNING
+_
+_ALLOWED=NO \
+build
+- name: Package unsigned IPA
+script: |
+APP
+DIR="$CM
+BUILD
+_
+_
+_DIR/build/DerivedData/Build/Products/Release-iphoneos"
+APP
+_
+PATH=$(find "$APP
+_DIR" -maxdepth 1 -type d -name '*.app' -print -quit)
+if [ -z "$APP
+_PATH" ]; then
+echo "No iOS .app was produced. Check the Xcode build log."
+exit 1
+fi
+mkdir -p "$CM
+BUILD
+_
+_DIR/build/unsigned-ipa/Payload"
+cp -R "$APP
+PATH" "$CM
+BUILD
+_
+_
+_DIR/build/unsigned-ipa/Payload/"
+cd "$CM
+BUILD
+_
+_DIR/build/unsigned-ipa"
+/usr/bin/zip -qry "$CM
+BUILD
+_
+_DIR/build/Rast-unsigned.ipa" Payload
+artifacts:
+- build/Rast-unsigned.ipa
+- build/DerivedData/Build/Products/Release-iphoneos/*.app
+- /tmp/xcodebuild_logs/*.log
